@@ -1,0 +1,54 @@
+:root{--bg:#08111f;--card:#101c2f;--line:#253754;--txt:#edf4ff;--muted:#9db0ca;--green:#37d67a;--yellow:#f5bd3c;--red:#ff6262;--blue:#63a4ff}
+*{box-sizing:border-box}
+html{background:#08111f}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#07101c,#0e1a2d 55%,#08111f);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:auto;padding:34px 20px 64px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:30px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0;max-width:620px}
+.status{background:rgba(16,28,47,.92);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;min-width:280px}
+.status>div+div{margin-top:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:8px;vertical-align:1px}
+.dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(55,214,122,.6);animation:pulse 2s infinite}
+.dot.partial{background:var(--yellow)}
+.dot.off{background:var(--red)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(55,214,122,0)}100%{box-shadow:0 0 0 0 rgba(55,214,122,0)}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+button{background:#1b2a42;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.card,.panel{background:rgba(16,28,47,.92);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.15);min-width:0}
+.label{color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap}
+.tag.live{color:var(--green);border-color:rgba(55,214,122,.45)}
+.tag.daily{color:var(--blue);border-color:rgba(99,164,255,.45)}
+.tag.stale{color:var(--yellow);border-color:rgba(245,189,60,.45)}
+.value{font-size:27px;font-weight:750;margin:5px 0;transition:color .3s}
+.value.flash{color:var(--blue)}
+.small{font-size:13px;color:var(--muted)}
+.ok{color:var(--green)!important}.warn{color:var(--yellow)!important}.bad{color:var(--red)!important}
+.signal{margin:22px 0;text-align:center;padding:24px}
+.score{font-size:48px;font-weight:800;color:var(--yellow);margin:2px 0}
+.meter{height:12px;background:#1b2a42;border-radius:99px;overflow:hidden;margin:16px auto 7px;max-width:680px}
+.fill{width:0;height:100%;background:linear-gradient(90deg,var(--yellow),#ff9e50);border-radius:99px;transition:width .8s ease}
+.dims{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:760px;margin:16px auto 0}
+.dim{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+.dim b{display:block;font-size:18px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.chartbox{position:relative;height:240px}
+h2{font-size:18px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+.note{border-left:3px solid var(--yellow);padding:11px 13px;background:#16243a;border-radius:7px;margin-top:12px}
+.updated{font-size:12px;color:var(--muted);margin-top:24px}
+.updated a,td a{color:var(--blue)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:12px;color:var(--muted);margin-right:6px}
+details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--muted)}
+.rules th,.rules td{padding:6px 8px;font-size:13px}
+.skeleton{color:transparent!important;background:linear-gradient(90deg,#16243a,#1d2e49,#16243a);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:6px}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.panels,.charts{grid-template-columns:1fr}.dims{grid-template-columns:repeat(2,1fr)}.status{min-width:0;width:100%}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}h1{font-size:25px}.score{font-size:40px}}

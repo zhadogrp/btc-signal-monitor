@@ -1,0 +1,215 @@
+{
+ "as_of": "2026-12-04",
+ "updated_at": "2026-12-04T09:00:00-08:00",
+ "sopr": {
+  "value": 0.951,
+  "date": "2026-12-03",
+  "note": "全市场 SOPR 由一周前 0.999 跌至 0.951，短期持有者 SOPR 约 0.93，属恐慌性亏损抛售",
+  "source": "Axel Adler Jr.",
+  "url": "https://axeladlerjr.com/charts/bitcoin-sopr/"
+ },
+ "etf": {
+  "flows": [
+   {
+    "date": "2026-10-30",
+    "musd": -643.2
+   },
+   {
+    "date": "2026-11-02",
+    "musd": -398.6
+   },
+   {
+    "date": "2026-11-03",
+    "musd": -115.6
+   },
+   {
+    "date": "2026-11-04",
+    "musd": 74.6
+   },
+   {
+    "date": "2026-11-05",
+    "musd": -430.2
+   },
+   {
+    "date": "2026-11-06",
+    "musd": -411.9
+   },
+   {
+    "date": "2026-11-09",
+    "musd": -201.1
+   },
+   {
+    "date": "2026-11-10",
+    "musd": -95.0
+   },
+   {
+    "date": "2026-11-11",
+    "musd": -299.9
+   },
+   {
+    "date": "2026-11-12",
+    "musd": -284.0
+   },
+   {
+    "date": "2026-11-13",
+    "musd": -185.5
+   },
+   {
+    "date": "2026-11-16",
+    "musd": 8.0
+   },
+   {
+    "date": "2026-11-17",
+    "musd": -239.9
+   },
+   {
+    "date": "2026-11-18",
+    "musd": -306.4
+   },
+   {
+    "date": "2026-11-19",
+    "musd": -582.2
+   },
+   {
+    "date": "2026-11-20",
+    "musd": -669.2
+   },
+   {
+    "date": "2026-11-23",
+    "musd": -569.7
+   },
+   {
+    "date": "2026-11-24",
+    "musd": -231.6
+   },
+   {
+    "date": "2026-11-25",
+    "musd": -453.1
+   },
+   {
+    "date": "2026-11-27",
+    "musd": -389.0
+   },
+   {
+    "date": "2026-11-30",
+    "musd": -423.5
+   },
+   {
+    "date": "2026-12-01",
+    "musd": -314.4
+   },
+   {
+    "date": "2026-12-02",
+    "musd": 190.2
+   },
+   {
+    "date": "2026-12-03",
+    "musd": -715.6
+   }
+  ],
+  "mtd_label": "12 月累计",
+  "mtd_musd": -839.8,
+  "note": "11 月净流出约 $62 亿，为现货 ETF 上市以来最差单月；12/2 曾流入 $190.2m 结束连续 10 日流出，但 12/3 再度流出 $715.6m（IBIT −$420.4m）。",
+  "source": "TFTC / Farside",
+  "url": "https://www.tftc.io/bitcoin-etf-flows/december-2026"
+ },
+ "fed": {
+  "last_meeting": "2026-10-28",
+  "decision": "维持 3.75%–4.00% 不变（10:2）",
+  "outlook": "利率期货隐含 12/9 加息 25bp 概率约 98%",
+  "next_meeting": "2026-12-09",
+  "source": "Central Bank Watch",
+  "url": "https://centralbank.watch/federal-reserve/fomc-2026-12-09/"
+ },
+ "levels": {
+  "supports": [
+   {
+    "p": 52462,
+    "label": "全市场实现价格"
+   },
+   {
+    "p": 50926,
+    "label": "12/3 盘中低点"
+   },
+   {
+    "p": 47926,
+    "label": "长期持有者成本"
+   }
+  ],
+  "resistances": [
+   {
+    "p": 54379,
+    "label": "近端阻力"
+   },
+   {
+    "p": 57336,
+    "label": "前支撑转阻力"
+   },
+   {
+    "p": 69742,
+    "label": "短期持有者成本"
+   }
+  ],
+  "source": "Axel Adler Jr.",
+  "url": "https://axeladlerjr.com/charts/bitcoin-support-resistance/"
+ },
+ "derivatives": "12/3 全市场清算超过 $20 亿，BTC 约 $13 亿且绝大多数为多头；截至 12/4 早间 24h BTC 清算约 $13.8 亿，杠杆多头大幅出清。",
+ "cross_asset": "12/3 NSA、CISA 与白宫网络办公室发布联合声明称 AI 新发现“影响部分现用密码技术的安全性”，并要求加快迁移至后量子密码；市场担忧比特币椭圆曲线签名，BTC 盘中最低 $50,926（2024 年 8 月以来最低）。声明未点名比特币，并称不构成“立即且广泛的威胁”。10 年期美债收益率升破 5%。",
+ "note": "链上与情绪已进入历史级别的底部区域：价格贴近全市场实现价格（约 $52,500），MVRV Z 接近 0，SOPR 约 0.95，恐惧贪婪指数个位数。但这一轮下跌叠加了“量子/AI 密码安全”这一新型叙事风险、创纪录的 ETF 流出和 12/9 几乎确定的加息，资金面尚无止跌信号。适合以小仓位、分批方式观察，而非一次性抄底；若日线有效跌破实现价格并失守 $50,926，下一参考为长期持有者成本约 $47,900。ETF 恢复连续净流入或 SOPR 重新站上 1，才是底部确认的关键信号。",
+ "events": [
+  {
+   "date": "2026-12-04",
+   "text": "恐惧贪婪指数降至 6（极度恐惧），BTC 在 $51,000 附近整理"
+  },
+  {
+   "date": "2026-12-03",
+   "text": "NSA 等发布密码安全警告，BTC 盘中跌约 15% 至 $50,926；ETF 净流出 $715.6m"
+  },
+  {
+   "date": "2026-12-02",
+   "text": "ETF 净流入 $190.2m，结束连续 10 个交易日流出"
+  },
+  {
+   "date": "2026-12-01",
+   "text": "11 月 ETF 净流出约 $62 亿，创上市以来单月纪录"
+  },
+  {
+   "date": "2026-11-08",
+   "text": "BTC 跌破短期持有者成本，此后持续位于其下方"
+  },
+  {
+   "date": "2026-10-28",
+   "text": "FOMC 维持 3.75%–4.00% 不变"
+  }
+ ],
+ "sources": [
+  {
+   "name": "Bitcoin Magazine",
+   "url": "https://bitcoinmagazine.com/markets/bitcoin-price-crashes-quantum-fears"
+  },
+  {
+   "name": "AP News",
+   "url": "https://apnews.com/article/17c2269d42045d58402e51f85057f3de"
+  },
+  {
+   "name": "The Block（11 月 ETF 流出）",
+   "url": "https://www.theblock.co/news/markets/2026-12-01-spot-bitcoin-etfs-report-worst-month-on-record-november-447656"
+  },
+  {
+   "name": "TFTC / Farside（ETF 明细）",
+   "url": "https://www.tftc.io/bitcoin-etf-flows/december-2026"
+  },
+  {
+   "name": "Axel Adler Jr.（SOPR、成本价位）",
+   "url": "https://axeladlerjr.com/charts/bitcoin-support-resistance/"
+  },
+  {
+   "name": "Liqwall（清算）",
+   "url": "https://liqwall.com/coins/btc"
+  },
+  {
+   "name": "Central Bank Watch（加息概率）",
+   "url": "https://centralbank.watch/federal-reserve/fomc-2026-12-09/"
+  }
+ ]
+}

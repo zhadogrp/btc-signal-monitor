@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BTC 信号监测器｜每日自动更新</title>
+<link rel="stylesheet" href="./style.css?v=1" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body><main class="wrap">
+<header class="top">
+  <div>
+    <h1>₿ BTC 信号监测器</h1>
+    <p class="sub">价格、情绪与 MVRV 在页面打开时实时读取；ETF 资金流、SOPR、利率与点评每日自动更新。</p>
+  </div>
+  <div class="status" aria-live="polite">
+    <div><span class="dot" id="liveDot"></span><span id="liveText">正在连接实时数据…</span></div>
+    <div class="small">每日快照：<b id="snapTime">—</b></div>
+    <div class="small">下次价格刷新：<b id="countdown">60</b> 秒　<button id="refreshBtn" type="button">立即刷新</button></div>
+  </div>
+</header>
+
+<section class="grid" id="kpis">
+  <div class="card"><div class="label">BTC 价格 <span class="tag" id="tagPrice">—</span></div><div class="value" id="kPrice">—</div><div class="small" id="kPriceSub">—</div></div>
+  <div class="card"><div class="label">MVRV Z-Score <span class="tag" id="tagMvrv">—</span></div><div class="value" id="kMvrv">—</div><div class="small" id="kMvrvSub">—</div></div>
+  <div class="card"><div class="label">SOPR <span class="tag" id="tagSopr">—</span></div><div class="value" id="kSopr">—</div><div class="small" id="kSoprSub">—</div></div>
+  <div class="card"><div class="label">Fear &amp; Greed <span class="tag" id="tagFng">—</span></div><div class="value" id="kFng">—</div><div class="small" id="kFngSub">—</div></div>
+  <div class="card"><div class="label">ETF 净资金流 <span class="tag" id="tagEtf">—</span></div><div class="value" id="kEtf">—</div><div class="small" id="kEtfSub">—</div></div>
+</section>
+
+<section class="panel signal">
+  <div class="label">四维底部共振强度（规则自动评分）</div>
+  <div class="score" id="score">—</div>
+  <div id="verdict">—</div>
+  <div class="meter"><div class="fill" id="fill"></div></div>
+  <div class="small">0% 弱　25% 中　50% 强　75% 确认　100%</div>
+  <div class="dims" id="dims"></div>
+</section>
+
+<section class="panels">
+  <div class="panel"><h2>信号拆解</h2><table><thead><tr><th>维度</th><th>最新状态</th><th>读法</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+  <div class="panel"><h2>宏观与风险框架</h2><table><tbody id="macro"></tbody></table>
+    <div class="note"><b>策略含义：</b><span id="note">—</span></div>
+  </div>
+</section>
+
+<section class="charts">
+  <div class="panel"><h2>价格（90 日）与关键价位</h2><div class="chartbox"><canvas id="cPrice" aria-label="BTC 90 日价格走势"></canvas></div></div>
+  <div class="panel"><h2>Fear &amp; Greed（60 日）</h2><div class="chartbox"><canvas id="cFng" aria-label="恐惧贪婪指数走势"></canvas></div></div>
+  <div class="panel"><h2>MVRV Z-Score（2 年）</h2><div class="chartbox"><canvas id="cMvrv" aria-label="MVRV Z-Score 走势"></canvas></div></div>
+  <div class="panel"><h2>现货 ETF 每日净流（百万美元）</h2><div class="chartbox"><canvas id="cEtf" aria-label="ETF 每日净流"></canvas></div></div>
+</section>
+
+<section class="panels">
+  <div class="panel"><h2>近期事件</h2><table><tbody id="events"></tbody></table></div>
+  <div class="panel"><h2>监测规则</h2>
+    <p><span class="pill">底部确认</span>SOPR 持续 &lt; 1 后重新站回 1 以上、ETF 连续 3 日以上净流入、价格收复最近阻力位时，共振升级至 ≥ 75%。</p>
+    <p><span class="pill">风险加剧</span>日线跌破最近摆动低点，同时 ETF 继续流出、资金费率维持正值（多头未出清）时，关注下一档支撑。</p>
+    <p><span class="pill">深度底部</span>MVRV Z-Score 接近或低于 0、Fear &amp; Greed 进入极度恐惧（&lt;20）并伴随资金流改善时，视为高胜率分批配置窗口。</p>
+    <details><summary>评分规则</summary>
+      <table class="rules"><tbody>
+        <tr><th>MVRV Z</th><td>&lt;0 → 25；&lt;0.5 → 18；&lt;1 → 12；&lt;2 → 5；其余 0</td></tr>
+        <tr><th>SOPR</th><td>&lt;0.98 → 25；&lt;1 → 18；&lt;1.02 → 8；其余 0</td></tr>
+        <tr><th>情绪</th><td>≤20 → 25；≤30 → 18；≤45 → 10；≤55 → 5；其余 0</td></tr>
+        <tr><th>ETF（近 5 个交易日合计）</th><td>&gt;+$1,000m → 25；&gt;0 → 15；&gt;−$500m → 5；其余 0</td></tr>
+      </tbody></table>
+    </details>
+  </div>
+</section>
+
+<p class="updated" id="sources">—</p>
+<p class="updated">本页面用于研究，不构成投资建议。不同数据提供商、时点和指标口径可能存在轻微差异；MVRV Z-Score 基于 CoinMetrics 社区数据自行计算（市值 − 实现市值）/ 市值历史标准差。</p>
+</main>
+<script src="./app.js?v=1"></script>
+</body></html>
