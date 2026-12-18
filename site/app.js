@@ -44,7 +44,7 @@
 
   // ---------- 数据合成（实时优先，快照兜底） ----------
   function resolve() {
-    const s = state.snap || {}; const a = s.auto || {}; const m = s.manual || {}; const L = state.live;
+    const s = state.snap || {}; const a = s.auto || {}; const m = s.derived || {}; const L = state.live;
     const mvHist = a.mvrvz || [];
     const lastMv = mvHist[mvHist.length - 1];
     const series = L.series || (a.price90 || []);
@@ -61,14 +61,15 @@
     else if (lastMv) mvrv = { date: lastMv[0], z: lastMv[1], mvrv: lastMv[2], realized: lastMv[4], live: false };
     const mvPrev30 = mvHist.length > 30 ? mvHist[mvHist.length - 31][1] : null;
 
-    const sd = a.sopr_delayed || []; const sdl = sd[sd.length - 1];
-    let sopr = m.sopr ? { v: m.sopr.value, date: m.sopr.date, note: m.sopr.note } : null;
-    if (sdl && (!sopr || sdl[0] > sopr.date)) sopr = { v: sdl[1], date: sdl[0], note: '' };
+    const sd = a.sopr || a.sopr_delayed || []; const sdl = sd[sd.length - 1];
+    const sopr = sdl ? { v: sdl[1], date: sdl[0], note: '' } : null;
     const soprBelow = sd.length ? (() => { let n = 0; for (let i = sd.length - 1; i >= 0 && sd[i][1] < 1; i--) n++; return n; })() : null;
 
-    const flows = (m.etf?.flows || []).slice().sort((x, y) => x.date.localeCompare(y.date));
+    const flows = (a.etf?.flows || []).slice().sort((x, y) => x.date.localeCompare(y.date));
     const last5 = flows.slice(-5); const sum5 = last5.reduce((t, x) => t + x.musd, 0);
-    const etf = flows.length ? { flows, last: flows[flows.length - 1], sum5, n5: last5.length, mtd: m.etf.mtd_musd, mtdLabel: m.etf.mtd_label, note: m.etf.note } : null;
+    const st = m.etf_stats || {}; const mon = new Date().getUTCMonth() + 1;
+    const etf = flows.length ? { flows, last: flows[flows.length - 1], sum5, n5: last5.length, mtd: st.mtd,
+      note: `${mon} 月累计 ${fmtM(st.mtd || 0)}` + (st.streak >= 2 ? `；已连续 ${st.streak} 个交易日${st.streak_in ? '净流入' : '净流出'}` : '') + '。' } : null;
 
     const ser = (k) => a[k] || [];
     const up = ser('fed_upper'), lo = ser('fed_lower'), tips = ser('tips10'), dgs = ser('dgs10');
@@ -103,13 +104,14 @@
 
   function levelsContext(R) {
     const lv = R.m.levels; if (!lv || !R.price) return null;
+    if (!lv.supports.length && !lv.resistances.length) return null;
     const p = R.price.v;
     const all = [...lv.supports.map((x) => ({ ...x, t: 'S' })), ...lv.resistances.map((x) => ({ ...x, t: 'R' }))];
     const below = all.filter((x) => x.p <= p).sort((a, b) => b.p - a.p);
     const above = all.filter((x) => x.p > p).sort((a, b) => a.p - b.p);
     const sup = below[0], res = above[0];
     const near = sup && (p - sup.p) / p < 0.015;
-    const lowest = Math.min(...lv.supports.map((x) => x.p));
+    const lowest = Math.min(...all.map((x) => x.p));
     let status, c;
     if (p < lowest) { status = '跌破全部关注支撑'; c = 'bad'; }
     else if (near) { status = '测试关键支撑'; c = 'warn'; }
@@ -167,7 +169,8 @@
       const strong = Object.keys(S.d).filter((k) => S.d[k] >= 18).map((k) => names[k]);
       const weak = Object.keys(S.d).filter((k) => S.d[k] != null && S.d[k] < 8).map((k) => names[k]);
       const head = S.total >= 75 ? '底部共振已确认' : S.total >= 50 ? '底部条件较强' : S.total >= 30 ? '底部条件部分满足、等待确认' : '不具备底部共振';
-      $('verdict').innerHTML = `<b>${head}</b>。` + (strong.length ? `支持项：${strong.join('、')}。` : '') + (weak.length ? `拖累项：${weak.join('、')}。` : '');
+      const headX = head + (S.total >= 50 && S.d.etf === 0 ? '（资金面未确认）' : '');
+      $('verdict').innerHTML = `<b>${headX}</b>。` + (strong.length ? `支持项：${strong.join('、')}。` : '') + (weak.length ? `拖累项：${weak.join('、')}。` : '');
       $('dims').innerHTML = Object.keys(names).map((k) => `<div class="dim"><span class="small">${names[k]}</span><b class="${cls(S.d[k])}">${S.d[k] ?? '—'} / 25</b></div>`).join('');
     }
 
@@ -189,7 +192,7 @@
     // 宏观
     const mac = [];
     if (R.fed) mac.push(['联邦基金目标', `${R.fed.lo.toFixed(2)}%–${R.fed.up.toFixed(2)}%` + (R.fed.lastChange ? `；最近一次变动：${R.fed.lastChange.date} ${R.fed.lastChange.dir} ${R.fed.lastChange.bp}bp` : '')]);
-    if (R.m.fed) mac.push(['最近议息', `${R.m.fed.last_meeting}：${R.m.fed.decision}；${R.m.fed.outlook}` + (R.m.fed.next_meeting ? `；下次会议 ${R.m.fed.next_meeting}` : '')]);
+    if (R.m.fed) mac.push(['最近议息', (R.m.fed.last_meeting ? `${R.m.fed.last_meeting}：${R.m.fed.decision || '—'}` : '') + (R.m.fed.next_meeting ? `；下次决议 ${R.m.fed.next_meeting}（距今 ${-daysAgo(R.m.fed.next_meeting)} 天）` : '')]);
     if (R.tips) mac.push(['实际利率', `10 年期 TIPS ${R.tips.v.toFixed(2)}%（${md(R.tips.date)}）` + (R.tips.d30 != null ? `，近一月 ${R.tips.d30 >= 0 ? '+' : ''}${(R.tips.d30 * 100).toFixed(0)}bp` : '') + (R.dgs ? `；10 年期名义 ${R.dgs.v.toFixed(2)}%` : '')]);
     let macroLbl = '—', macroC = 'warn';
     if (R.tips && R.fed) {
@@ -201,19 +204,49 @@
     }
     mac.push(['宏观评分', `<span class="${macroC}">${macroLbl}</span>`]);
     if (R.m.cross_asset) mac.push(['跨资产', R.m.cross_asset]);
-    if (R.m.derivatives) mac.push(['衍生品', R.m.derivatives]);
+    const fu = R.a.funding; if (fu) mac.push(['衍生品', [fu.okx != null ? `OKX 永续资金费率 ${fu.okx >= 0 ? '+' : ''}${fu.okx.toFixed(4)}%/8h` : '', fu.deribit != null ? `Deribit ${fu.deribit >= 0 ? '+' : ''}${fu.deribit.toFixed(4)}%/8h` : ''].filter(Boolean).join('；') + '；' + ((fu.okx ?? fu.deribit) > 0.01 ? '多头杠杆偏高。' : (fu.okx ?? fu.deribit) > 0 ? '小幅为正，多头尚未完全出清。' : '转负，空头付费，杠杆多头已明显出清。')]);
     $('macro').innerHTML = mac.map((r) => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
     $('note').textContent = R.m.note || '—';
 
     $('events').innerHTML = (R.m.events || []).map((e) => `<tr><th>${md(e.date)}</th><td>${e.text}</td></tr>`).join('');
 
-    const src = [...(R.m.sources || []), { name: 'CoinGecko（实时价格）', url: 'https://www.coingecko.com/en/coins/bitcoin' }, { name: 'Alternative.me（恐惧贪婪）', url: 'https://alternative.me/crypto/fear-and-greed-index/' }, { name: 'CoinMetrics（MVRV）', url: 'https://coinmetrics.io/community-network-data/' }, { name: 'FRED（利率）', url: 'https://fred.stlouisfed.org/series/DFII10' }, { name: 'BGeometrics（SOPR 历史）', url: 'https://bitcoin-data.com/' }];
+    const src = [{ name: R.a.etf?.source || 'TFTC / Farside（ETF）', url: R.a.etf?.url || 'https://www.tftc.io/' }, { name: 'OKX / Deribit（资金费率）', url: 'https://www.okx.com/trade-market/info/swap' }, { name: '美联储 FOMC 日程', url: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' }, { name: 'CoinGecko（实时价格）', url: 'https://www.coingecko.com/en/coins/bitcoin' }, { name: 'Alternative.me（恐惧贪婪）', url: 'https://alternative.me/crypto/fear-and-greed-index/' }, { name: 'CoinMetrics（MVRV）', url: 'https://coinmetrics.io/community-network-data/' }, { name: 'FRED（利率）', url: 'https://fred.stlouisfed.org/series/DFII10' }, { name: 'BGeometrics（SOPR、STH/LTH 成本，免费版延迟约 7 日）', url: 'https://bitcoin-data.com/' }, { name: 'FRED（纳指、标普、美元指数）', url: 'https://fred.stlouisfed.org/series/NASDAQCOM' }];
     $('sources').innerHTML = '数据来源：' + src.map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${x.name}</a>`).join('、') + '。';
 
-    $('snapTime').textContent = R.m.updated_at ? new Date(R.m.updated_at).toLocaleString('zh-CN', { hour12: false }) : '—';
-    if (R.m.as_of && daysAgo(R.m.as_of) > 2) $('snapTime').classList.add('warn');
+    const ft = R.a.fetched_at; $('snapTime').textContent = ft ? new Date(ft).toLocaleString('zh-CN', { hour12: false }) : '—';
+    if (ft && daysAgo(ft.slice(0, 10)) > 1) $('snapTime').classList.add('warn');
+    if ((R.a.errors || []).length) $('snapTime').title = '部分数据源失败，沿用上一日：' + R.a.errors.join('；');
+    renderCompare(R, S); renderRules(R);
 
     drawCharts(R);
+  }
+
+
+  // ---------- 与前一日 / 一周前对比（每日历史快照） ----------
+  function renderCompare(R, S) {
+    const h = (R.s.history || []).filter((x) => x.date < new Date().toISOString().slice(0, 10));
+    const pick = (n) => { const d = new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); return [...h].reverse().find((x) => x.date <= d); };
+    const d1 = pick(1), d7 = pick(7), d30 = pick(30);
+    const cur = { price: R.price?.v, z: R.mvrv?.z, sopr: R.sopr?.v, fng: R.fng?.v, etf5: R.etf?.sum5, score: S.total, tips: R.tips?.v, fed_up: R.fed?.up };
+    const f = { price: (v) => fmtUsd(v), z: (v) => v.toFixed(2), sopr: (v) => v.toFixed(3), fng: (v) => String(v), etf5: (v) => fmtM(v), score: (v) => v + '%', tips: (v) => v.toFixed(2) + '%', fed_up: (v) => v.toFixed(2) + '%' };
+    const names = { price: 'BTC 价格', z: 'MVRV Z-Score', sopr: 'SOPR', fng: 'Fear & Greed', etf5: 'ETF 近 5 日合计', score: '四维共振', tips: '10 年期 TIPS', fed_up: '联邦基金上限' };
+    const cell = (o, k) => (o && o[k] != null ? f[k](o[k]) : '—');
+    const delta = (o, k) => { if (!o || o[k] == null || cur[k] == null) return ''; const dv = cur[k] - o[k]; if (Math.abs(dv) < 1e-9) return ''; return ` <span class="small ${dv > 0 ? 'ok' : 'bad'}">${dv > 0 ? '▲' : '▼'}</span>`; };
+    $('cmpHead').innerHTML = `<tr><th>项目</th><th>30 日前${d30 ? '（' + md(d30.date) + '）' : ''}</th><th>一周前${d7 ? '（' + md(d7.date) + '）' : ''}</th><th>前一日${d1 ? '（' + md(d1.date) + '）' : ''}</th><th>当前</th></tr>`;
+    $('cmp').innerHTML = Object.keys(names).map((k) => `<tr><td>${names[k]}</td><td>${cell(d30, k)}</td><td>${cell(d7, k)}</td><td>${cell(d1, k)}${delta(d1, k)}</td><td><b>${cur[k] != null ? f[k](cur[k]) : '—'}</b>${delta(d7, k)}</td></tr>`).join('');
+    const hs = (R.s.history || []).filter((x) => x.score != null);
+    if (hs.length && window.Chart) upsert('cScore', { type: 'line', data: { labels: hs.map((x) => md(x.date)), datasets: [{ label: '共振', data: hs.map((x) => x.score), borderColor: C.yellow, backgroundColor: 'rgba(245,189,60,.12)', fill: true, borderWidth: 2, pointRadius: 0, stepped: true }] },
+      options: baseOpts({ scales: { x: { ticks: { color: C.txt, maxTicksLimit: 6, maxRotation: 0 }, grid: { display: false } }, y: { min: 0, max: 100, ticks: { color: C.txt, callback: (v) => v + '%' }, grid: { color: 'rgba(37,55,84,.5)' } } } }) });
+  }
+  function renderRules(R) {
+    const r = R.m.rules; if (!r) return;
+    const L = { bottom: { sopr_reclaim: 'SOPR 持续 <1 后站回 1', etf_3in: 'ETF 连续 ≥3 日净流入', reclaim_res: '价格收复 200 日 EMA' },
+      risk: { break_low: '跌破 30 日摆动低点', etf_out: 'ETF 近 5 日净流出', funding_pos: '资金费率为正' },
+      deep: { mvrv0: 'MVRV Z 接近或低于 0', fng20: '恐惧贪婪 <20', flow_up: 'ETF 资金流较前 5 日改善' } };
+    for (const g of Object.keys(L)) {
+      const n = Object.values(r[g]).filter(Boolean).length, t = Object.keys(L[g]).length;
+      $('rule_' + g).innerHTML = `<b class="${n === t ? (g === 'risk' ? 'bad' : 'ok') : 'warn'}">${n}/${t} 已触发</b>　` + Object.keys(L[g]).map((k) => `<span class="chk ${r[g][k] ? 'on' : ''}">${r[g][k] ? '●' : '○'} ${L[g][k]}</span>`).join('');
+    }
   }
 
   // ---------- 图表 ----------

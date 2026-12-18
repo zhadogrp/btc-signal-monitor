@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BTC 信号监测器｜每日自动更新</title>
-<link rel="stylesheet" href="./style.css?v=1" />
+<link rel="stylesheet" href="./style.css?v=2" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body><main class="wrap">
 <header class="top">
   <div>
     <h1>₿ BTC 信号监测器</h1>
-    <p class="sub">价格、情绪与 MVRV 在页面打开时实时读取；ETF 资金流、SOPR、利率与点评每日自动更新。</p>
+    <p class="sub">价格、情绪与 MVRV 在页面打开时实时读取；ETF 资金流、SOPR、成本价位、利率、事件与策略点评由 GitHub Actions 每日自动更新（美东 08:30 前后），无需人工维护。</p>
   </div>
   <div class="status" aria-live="polite">
     <div><span class="dot" id="liveDot"></span><span id="liveText">正在连接实时数据…</span></div>
@@ -52,11 +52,16 @@
 </section>
 
 <section class="panels">
-  <div class="panel"><h2>近期事件</h2><table><tbody id="events"></tbody></table></div>
-  <div class="panel"><h2>监测规则</h2>
-    <p><span class="pill">底部确认</span>SOPR 持续 &lt; 1 后重新站回 1 以上、ETF 连续 3 日以上净流入、价格收复最近阻力位时，共振升级至 ≥ 75%。</p>
-    <p><span class="pill">风险加剧</span>日线跌破最近摆动低点，同时 ETF 继续流出、资金费率维持正值（多头未出清）时，关注下一档支撑。</p>
-    <p><span class="pill">深度底部</span>MVRV Z-Score 接近或低于 0、Fear &amp; Greed 进入极度恐惧（&lt;20）并伴随资金流改善时，视为高胜率分批配置窗口。</p>
+  <div class="panel"><h2>与前一日 / 一周前 / 30 日前对比</h2><table><thead id="cmpHead"></thead><tbody id="cmp"></tbody></table></div>
+  <div class="panel"><h2>四维共振走势（每日快照）</h2><div class="chartbox"><canvas id="cScore" aria-label="共振评分走势"></canvas></div></div>
+</section>
+
+<section class="panels">
+  <div class="panel"><h2>近期事件（自动识别）</h2><table><tbody id="events"></tbody></table></div>
+  <div class="panel"><h2>监测规则（每日自动判定）</h2>
+    <p><span class="pill">底部确认</span>SOPR 持续 &lt; 1 后重新站回 1 以上、ETF 连续 3 日以上净流入、价格收复 200 日 EMA 时，共振升级至 ≥ 75%。<br><span id="rule_bottom" class="small"></span></p>
+    <p><span class="pill">风险加剧</span>日线跌破 30 日摆动低点，同时 ETF 继续流出、资金费率维持正值（多头未出清）时，关注下一档支撑。<br><span id="rule_risk" class="small"></span></p>
+    <p><span class="pill">深度底部</span>MVRV Z-Score 接近或低于 0、Fear &amp; Greed 进入极度恐惧（&lt;20）并伴随资金流改善时，视为高胜率分批配置窗口。<br><span id="rule_deep" class="small"></span></p>
     <details><summary>评分规则</summary>
       <table class="rules"><tbody>
         <tr><th>MVRV Z</th><td>&lt;0 → 25；&lt;0.5 → 18；&lt;1 → 12；&lt;2 → 5；其余 0</td></tr>
@@ -71,5 +76,5 @@
 <p class="updated" id="sources">—</p>
 <p class="updated">本页面用于研究，不构成投资建议。不同数据提供商、时点和指标口径可能存在轻微差异；MVRV Z-Score 基于 CoinMetrics 社区数据自行计算（市值 − 实现市值）/ 市值历史标准差。</p>
 </main>
-<script src="./app.js?v=1"></script>
+<script src="./app.js?v=2"></script>
 </body></html>

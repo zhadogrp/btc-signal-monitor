@@ -52,3 +52,8 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--muted)
 @keyframes sk{to{background-position:-200% 0}}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.panels,.charts{grid-template-columns:1fr}.dims{grid-template-columns:repeat(2,1fr)}.status{min-width:0;width:100%}}
 @media(max-width:440px){.grid{grid-template-columns:1fr}h1{font-size:25px}.score{font-size:40px}}
+
+.chk{display:inline-block;margin:4px 10px 0 0;color:var(--muted)}.chk.on{color:var(--txt)}
+.panel{min-width:0;overflow-x:auto}.panels>*,.charts>*{min-width:0}
+@media(max-width:600px){table{font-size:12.5px}th,td{padding:8px 5px}.status{width:100%}}
+#cmp td:first-child{white-space:nowrap}
